@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            color: #202b46;
+        }
+
+        header {
+            background: #202b46;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #5267df;
+        }
+
+        input, select, button {
+            padding: 12px;
+            margin-top: 12px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #5267df;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .assignment {
+            border-bottom: 1px solid #ddd;
+            padding: 12px 0;
+        }
+
+        .message {
+            color: #159b79;
+            font-weight: bold;
+        }
+
+        a {
+            color: #5267df;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Student Dashboard</h1>
+    <p>Online Assignment Submission System</p>
+</header>
+
+<div class="container">
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Welcome, Student!</h2>
+        <p>Manage your assignments and submissions here.</p>
+    </div>
+
+    <div class="card">
+        <h2>Available Assignments</h2>
+
+        {% for assignment in assignments %}
+            <div class="assignment">
+                <h3>{{ assignment.title }}</h3>
+                <p>{{ assignment.description }}</p>
+                <p><b>Deadline:</b> {{ assignment.deadline }}</p>
+            </div>
+        {% else %}
+            <p>No assignments published yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Submit Assignment</h2>
+
+        <form action="/submit" method="POST"
+              enctype="multipart/form-data">
+
+            <label>Select Assignment:</label>
+
+            <select name="assignment_name" required>
+                <option value="">Choose an assignment</option>
+
+                {% for assignment in assignments %}
+                    <option value="{{ assignment.title }}">
+                        {{ assignment.title }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Upload PDF:</label>
+            <input type="file" name="file"
+                   accept=".pdf,application/pdf" required>
+
+            <button type="submit">Submit Assignment</button>
+
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>My Submissions</h2>
+
+        {% for submission in submissions %}
+            <div class="assignment">
+                <p><b>Assignment:</b> {{ submission.assignment_name }}</p>
+                <p><b>Marks:</b>
+                    {{ submission.marks if submission.marks is not none else 'Not evaluated yet' }}
+                </p>
+                <p><b>Feedback:</b>
+                    {{ submission.feedback or 'No feedback yet' }}
+                </p>
+            </div>
+        {% else %}
+            <p>No submissions yet.</p>
+        {% endfor %}
+    </div>
+
+    <a href="/">← Back to Home</a>
+
+</div>
+
+</body>
+</html>
+

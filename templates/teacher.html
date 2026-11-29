@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            color: #202b46;
+        }
+
+        header {
+            background: #202b46;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #159b79;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 90px;
+        }
+
+        button {
+            background: #159b79;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .item {
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+        }
+
+        .message {
+            color: #159b79;
+            font-weight: bold;
+        }
+
+        a {
+            color: #5267df;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Teacher Dashboard</h1>
+    <p>Manage Assignments and Student Submissions</p>
+</header>
+
+<div class="container">
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Welcome, Teacher!</h2>
+        <p>Manage assignments and evaluate student submissions.</p>
+    </div>
+
+    <div class="card">
+        <h2>Create New Assignment</h2>
+
+        <form action="/create-assignment" method="POST">
+
+            <label>Assignment Title:</label>
+            <input type="text" name="title"
+                   placeholder="Enter assignment title" required>
+
+            <label>Description:</label>
+            <textarea name="description"
+                      placeholder="Enter assignment details"
+                      required></textarea>
+
+            <label>Deadline:</label>
+            <input type="date" name="deadline" required>
+
+            <button type="submit">Publish Assignment</button>
+
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Published Assignments</h2>
+
+        {% for assignment in assignments %}
+            <div class="item">
+                <h3>{{ assignment.title }}</h3>
+                <p>{{ assignment.description }}</p>
+                <p><b>Deadline:</b> {{ assignment.deadline }}</p>
+            </div>
+        {% else %}
+            <p>No assignments published yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>Student Submissions</h2>
+
+        {% for submission in submissions %}
+
+            <div class="item">
+                <h3>{{ submission.assignment_name }}</h3>
+
+                <p><b>Uploaded PDF:</b>
+                    {{ submission.filename }}
+                </p>
+
+                <form action="/evaluate/{{ submission.id }}"
+                      method="POST">
+
+                    <label>Marks (out of 100):</label>
+
+                    <input type="number" name="marks"
+                           min="0" max="100"
+                           value="{{ submission.marks if submission.marks is not none else '' }}"
+                           required>
+
+                    <label>Feedback:</label>
+
+                    <textarea name="feedback"
+                              placeholder="Write feedback here">{{ submission.feedback }}</textarea>
+
+                    <button type="submit">Save Evaluation</button>
+
+                </form>
+            </div>
+
+        {% else %}
+            <p>No student submissions yet.</p>
+        {% endfor %}
+
+    </div>
+
+    <a href="/">← Back to Home</a>
+
+</div>
+
+</body>
+</html>
+
