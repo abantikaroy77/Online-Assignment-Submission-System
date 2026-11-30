@@ -5,7 +5,7 @@ import os
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-app.secret_key = "assignment_project_secret"
+app.secret_key = os.environ.get("SECRET_KEY", "local-development-key")
 
 DATABASE = "assignments.db"
 UPLOAD_FOLDER = "uploads"
@@ -187,7 +187,12 @@ def evaluate(submission_id):
     return redirect(url_for("teacher"))
 
 
+
+# Initialize database when the application starts
+init_db()
+
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
+
+    
 
