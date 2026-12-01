@@ -5,3 +5,4 @@ assignments.db
 uploads/
 .env
 .DS_Store
+assignments_backup.db
