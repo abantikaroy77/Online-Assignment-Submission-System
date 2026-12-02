@@ -1,178 +1,214 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Dashboard</title>
+{% block title %}Faculty Dashboard - Assignment Portal{% endblock %}
+{% block body_class %}faculty-theme{% endblock %}
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6fb;
-            margin: 0;
-            color: #202b46;
-        }
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Faculty Dashboard</h1>
+        <p>Signed in as <strong>{{ current_user.name }}</strong> ({{ current_user.email }})</p>
+    </div>
+</div>
 
-        header {
-            background: #202b46;
-            color: white;
-            padding: 22px;
-            text-align: center;
-        }
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Published Assignments</div>
+        <div class="stat-value">{{ stats.assignments_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Submissions</div>
+        <div class="stat-value">{{ stats.submissions_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pending Evaluation</div>
+        <div class="stat-value">{{ stats.pending_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Evaluated</div>
+        <div class="stat-value">{{ stats.evaluated_count }}</div>
+    </div>
+</div>
 
-        .container {
-            max-width: 900px;
-            margin: 35px auto;
-            padding: 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            margin-bottom: 22px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-        }
-
-        h2 {
-            color: #159b79;
-        }
-
-        input, textarea, button {
-            width: 100%;
-            padding: 12px;
-            margin-top: 12px;
-            box-sizing: border-box;
-        }
-
-        textarea {
-            min-height: 90px;
-        }
-
-        button {
-            background: #159b79;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .item {
-            border-bottom: 1px solid #ddd;
-            padding: 15px 0;
-        }
-
-        .message {
-            color: #159b79;
-            font-weight: bold;
-        }
-
-        a {
-            color: #5267df;
-            text-decoration: none;
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <h1>Teacher Dashboard</h1>
-    <p>Manage Assignments and Student Submissions</p>
-</header>
-
-<div class="container">
-
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p class="message">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-
+<div class="dashboard-grid">
     <div class="card">
-        <h2>Welcome, Teacher!</h2>
-        <p>Manage assignments and evaluate student submissions.</p>
+        <div class="card-header">
+            <h2 class="card-title faculty-accent">Published Assignments</h2>
+            <span class="badge badge-neutral">{{ assignments|length }} total</span>
+        </div>
+
+        <div class="item-list">
+            {% for assignment in assignments %}
+                <div class="assignment-item">
+                    <div class="assignment-top">
+                        <h3>{{ assignment.title }}</h3>
+                        {% if assignment.is_past_deadline %}
+                            <span class="badge badge-warning">Deadline Passed</span>
+                        {% else %}
+                            <span class="badge badge-success">Active</span>
+                        {% endif %}
+                    </div>
+                    <p class="assignment-desc">{{ assignment.description }}</p>
+                    <div class="assignment-meta">
+                        <span><strong>Deadline:</strong> {{ format_deadline(assignment.deadline) }}</span>
+                        <span><strong>Max Marks:</strong> {{ assignment.max_marks }}</span>
+                        <span><strong>Submissions:</strong> {{ assignment.submission_count }} ({{ assignment.evaluated_count or 0 }} graded)</span>
+                        <span><strong>Late Policy:</strong> {{ 'Allowed' if assignment.allow_late else 'Closed after deadline' }}</span>
+                    </div>
+                    <div class="item-actions">
+                        <a href="{{ url_for('edit_assignment', assignment_id=assignment.id) }}" class="btn btn-sm btn-outline">
+                            Edit Assignment
+                        </a>
+                        <form action="{{ url_for('delete_assignment', assignment_id=assignment.id) }}"
+                              method="POST"
+                              onsubmit="return confirm('Delete assignment \'{{ assignment.title|e }}\' and all linked submissions?');"
+                              style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-danger-outline">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">No assignments published yet. Create your first assignment on the right.</div>
+            {% endfor %}
+        </div>
     </div>
 
     <div class="card">
-        <h2>Create New Assignment</h2>
+        <div class="card-header">
+            <h2 class="card-title faculty-accent">Create New Assignment</h2>
+        </div>
 
-        <form action="/create-assignment" method="POST">
+        <form action="{{ url_for('create_assignment') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <label>Assignment Title:</label>
-            <input type="text" name="title"
-                   placeholder="Enter assignment title" required>
+            <div class="form-group">
+                <label for="title">Assignment Title</label>
+                <input type="text" id="title" name="title" placeholder="e.g., Data Structures Lab 3" required>
+            </div>
 
-            <label>Description:</label>
-            <textarea name="description"
-                      placeholder="Enter assignment details"
-                      required></textarea>
+            <div class="form-group">
+                <label for="description">Instructions &amp; Description</label>
+                <textarea id="description" name="description"
+                          placeholder="Provide clear instructions, requirements, and grading rubric..." required></textarea>
+            </div>
 
-            <label>Deadline:</label>
-            <input type="date" name="deadline" required>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="deadline">Submission Deadline</label>
+                    <input type="datetime-local" id="deadline" name="deadline" min="{{ min_deadline }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="max_marks">Maximum Marks</label>
+                    <input type="number" id="max_marks" name="max_marks" min="1" max="1000" value="100" required>
+                </div>
+            </div>
 
-            <button type="submit">Publish Assignment</button>
+            <div class="checkbox-row">
+                <input type="checkbox" id="allow_late" name="allow_late" checked>
+                <label for="allow_late">Allow late submissions (flagged as Late)</label>
+            </div>
 
+            <button type="submit" class="btn btn-faculty btn-block">Publish Assignment</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title faculty-accent">Student Submissions &amp; Evaluation</h2>
+
+        <form method="GET" action="{{ url_for('teacher') }}" class="filter-bar">
+            <select name="assignment_id" onchange="this.form.submit()" aria-label="Filter by assignment">
+                <option value="">All Assignments</option>
+                {% for assignment in assignments %}
+                    <option value="{{ assignment.id }}" {{ 'selected' if filter_assignment == (assignment.id|string) else '' }}>
+                        {{ assignment.title }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="status" onchange="this.form.submit()" aria-label="Filter by status">
+                <option value="all" {{ 'selected' if filter_status == 'all' else '' }}>All Statuses</option>
+                <option value="pending" {{ 'selected' if filter_status == 'pending' else '' }}>Pending Evaluation</option>
+                <option value="evaluated" {{ 'selected' if filter_status == 'evaluated' else '' }}>Evaluated</option>
+                <option value="late" {{ 'selected' if filter_status == 'late' else '' }}>Late Submissions</option>
+            </select>
+
+            {% if filter_assignment or filter_status != 'all' %}
+                <a href="{{ url_for('teacher') }}" class="btn btn-sm btn-outline">Clear Filters</a>
+            {% endif %}
         </form>
     </div>
 
-    <div class="card">
-        <h2>Published Assignments</h2>
+    {% for submission in submissions %}
+        <div class="eval-card">
+            <div class="eval-header">
+                <div>
+                    <h3>{{ submission.assignment_name }}</h3>
+                    <div class="assignment-meta" style="margin-top:4px;">
+                        <span>
+                            <strong>Student:</strong>
+                            {% if submission.student_name %}
+                                {{ submission.student_name }}
+                                {% if submission.student_roll_number %}({{ submission.student_roll_number }}){% endif %}
+                                &middot; {{ submission.student_email }}
+                            {% else %}
+                                Legacy Submission
+                            {% endif %}
+                        </span>
+                        <span><strong>Submitted:</strong> {{ submission.submitted_at or '—' }}</span>
+                    </div>
+                </div>
 
-        {% for assignment in assignments %}
-            <div class="item">
-                <h3>{{ assignment.title }}</h3>
-                <p>{{ assignment.description }}</p>
-                <p><b>Deadline:</b> {{ assignment.deadline }}</p>
-            </div>
-        {% else %}
-            <p>No assignments published yet.</p>
-        {% endfor %}
-    </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    {% if submission.is_late %}
+                        <span class="badge badge-warning">Late Submission</span>
+                    {% else %}
+                        <span class="badge badge-info">On Time</span>
+                    {% endif %}
 
-    <div class="card">
-        <h2>Student Submissions</h2>
+                    {% if submission.marks is not none %}
+                        <span class="badge badge-success">
+                            Graded: {{ submission.marks }} / {{ submission.max_marks or 100 }}
+                        </span>
+                    {% else %}
+                        <span class="badge badge-neutral">Pending Review</span>
+                    {% endif %}
 
-        {% for submission in submissions %}
-
-            <div class="item">
-                <h3>{{ submission.assignment_name }}</h3>
-
-                <p><b>Uploaded PDF:</b>
-                    {{ submission.filename }}
-                </p>
-
-                <form action="/evaluate/{{ submission.id }}"
-                      method="POST">
-
-                    <label>Marks (out of 100):</label>
-
-                    <input type="number" name="marks"
-                           min="0" max="100"
-                           value="{{ submission.marks if submission.marks is not none else '' }}"
-                           required>
-
-                    <label>Feedback:</label>
-
-                    <textarea name="feedback"
-                              placeholder="Write feedback here">{{ submission.feedback }}</textarea>
-
-                    <button type="submit">Save Evaluation</button>
-
-                </form>
+                    <a href="{{ url_for('download_submission', submission_id=submission.id) }}"
+                       class="btn btn-sm btn-outline">
+                        Download PDF ({{ submission.original_filename or submission.filename }})
+                    </a>
+                </div>
             </div>
 
-        {% else %}
-            <p>No student submissions yet.</p>
-        {% endfor %}
-
-    </div>
-
-    <a href="/">← Back to Home</a>
-
+            <form action="{{ url_for('evaluate', submission_id=submission.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="eval-form-grid">
+                    <div>
+                        <label for="marks-{{ submission.id }}">Marks (0–{{ submission.max_marks or 100 }})</label>
+                        <input type="number" id="marks-{{ submission.id }}" name="marks"
+                               min="0" max="{{ submission.max_marks or 100 }}"
+                               value="{{ submission.marks if submission.marks is not none else '' }}"
+                               required>
+                    </div>
+                    <div>
+                        <label for="feedback-{{ submission.id }}">Faculty Feedback</label>
+                        <input type="text" id="feedback-{{ submission.id }}" name="feedback"
+                               value="{{ submission.feedback or '' }}"
+                               placeholder="Write constructive feedback for the student...">
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-faculty">
+                            {{ 'Update Evaluation' if submission.marks is not none else 'Save Evaluation' }}
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    {% else %}
+        <div class="empty-state">No student submissions match the selected filters.</div>
+    {% endfor %}
 </div>
-
-</body>
-</html>
-
+{% endblock %}

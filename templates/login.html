@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Faculty Login' if portal == 'faculty' else 'Student Login' }} - Assignment Portal{% endblock %}
+{% block container_class %}container-narrow{% endblock %}
+{% block body_class %}{{ 'faculty-theme' if portal == 'faculty' else '' }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="auth-tabs">
+        <a href="{{ url_for('login', portal='student') }}"
+           class="auth-tab {{ 'active-student' if portal != 'faculty' else '' }}">
+            Student Login
+        </a>
+        <a href="{{ url_for('login', portal='faculty') }}"
+           class="auth-tab {{ 'active-faculty' if portal == 'faculty' else '' }}">
+            Faculty Login
+        </a>
+    </div>
+
+    <div class="card-header">
+        <h2 class="card-title {{ 'faculty-accent' if portal == 'faculty' else 'student-accent' }}">
+            {{ 'Faculty Portal Sign In' if portal == 'faculty' else 'Student Portal Sign In' }}
+        </h2>
+    </div>
+
+    <form action="{{ url_for('login') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="portal" value="{{ portal }}">
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" value="{{ email or '' }}"
+                   placeholder="{{ 'faculty@college.edu' if portal == 'faculty' else 'student@college.edu' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit" class="btn btn-block {{ 'btn-faculty' if portal == 'faculty' else 'btn-student' }}">
+            Sign In as {{ 'Faculty' if portal == 'faculty' else 'Student' }}
+        </button>
+    </form>
+
+    {% if portal != 'faculty' %}
+        <div class="auth-footer">
+            New student? <a href="{{ url_for('register') }}">Create a student account</a>
+        </div>
+    {% else %}
+        <div class="auth-footer">
+            Need a student account? <a href="{{ url_for('login', portal='student') }}">Switch to Student Login</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

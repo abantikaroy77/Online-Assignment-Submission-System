@@ -6,3 +6,4 @@ uploads/
 .env
 .DS_Store
 assignments_backup.db
+.local_secret_key

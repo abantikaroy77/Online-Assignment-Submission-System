@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}{{ code }} {{ title }} - Assignment Portal{% endblock %}
+{% block container_class %}container-narrow{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align:center; padding:42px 28px;">
+    <h1 style="font-size:3rem; color:var(--navy); margin-bottom:8px;">{{ code }}</h1>
+    <h2 style="margin-bottom:12px;">{{ title }}</h2>
+    <p style="color:var(--muted); margin-bottom:24px;">{{ message }}</p>
+    <a href="{{ url_for('home') }}" class="btn btn-student">Return to Home</a>
+</div>
+{% endblock %}
