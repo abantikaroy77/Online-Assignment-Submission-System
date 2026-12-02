@@ -858,3 +858,9 @@ footer {
         padding: 12px 16px;
     }
 }
+
+/* Three-role portal additions */
+.portal-grid { max-width: 1120px; }
+.portal-card.admin-portal .portal-icon { background: #ede9fe; }
+.admin-accent { color: #6d28d9 !important; }
+.admin-theme { --accent: #6d28d9; }

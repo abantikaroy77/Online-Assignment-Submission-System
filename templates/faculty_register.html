@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Faculty Registration - Assignment Portal{% endblock %}
+{% block container_class %}container-narrow{% endblock %}
+{% block body_class %}faculty-theme{% endblock %}
+{% block content %}<div class="card"><div class="card-header"><h2 class="card-title faculty-accent">Faculty Registration</h2><p>Admin approval is required before you can sign in.</p></div>
+<form action="{{ url_for('faculty_register') }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-group"><label>Full Name</label><input name="name" value="{{ form_data.get('name','') }}" required minlength="2"></div>
+<div class="form-group"><label>Official Email</label><input type="email" name="email" value="{{ form_data.get('email','') }}" required></div>
+<div class="form-group"><label>Department</label><input name="department" value="{{ form_data.get('department','') }}" required></div>
+<div class="form-group"><label>Password</label><input type="password" name="password" minlength="6" required></div>
+<div class="form-group"><label>Confirm Password</label><input type="password" name="confirm_password" minlength="6" required></div>
+<button class="btn btn-faculty btn-block" type="submit">Submit Registration</button></form>
+<div class="auth-footer">Already registered? <a href="{{ url_for('login', portal='faculty') }}">Faculty Sign In</a></div></div>{% endblock %}

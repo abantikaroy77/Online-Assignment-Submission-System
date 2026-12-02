@@ -1,70 +1,33 @@
 {% extends "base.html" %}
-
 {% block title %}Online Assignment Submission System{% endblock %}
-
 {% block full_width_content %}
 <section class="hero">
     <span class="hero-badge">Academic Submission &amp; Evaluation Platform</span>
     <h1>Online Assignment Submission System</h1>
-    <p>
-        A unified platform for publishing assignments, submitting PDF coursework
-        with deadline tracking, and managing faculty evaluations securely.
-    </p>
+    <p>A unified platform for publishing assignments, submitting PDF coursework with deadline tracking, and managing faculty evaluations securely.</p>
 </section>
-
 <section class="portal-grid">
     <div class="portal-card">
-        <div class="portal-icon">&#127891;</div>
-        <h2>Student Portal</h2>
-        <p>
-            Browse published assignments, upload PDF submissions before deadlines,
-            track submission status, and view marks and feedback.
-        </p>
-        <div class="portal-actions">
-            {% if current_user and current_user.role == 'student' %}
-                <a class="btn btn-student" href="{{ url_for('student') }}">Open Student Dashboard</a>
-            {% else %}
-                <a class="btn btn-student" href="{{ url_for('login', portal='student') }}">Student Login</a>
-                <a class="btn btn-outline" href="{{ url_for('register') }}">Register</a>
-            {% endif %}
-        </div>
+        <div class="portal-icon">&#127891;</div><h2>Student Portal</h2>
+        <p>Browse published assignments, upload PDF submissions before deadlines, track submission status, and view marks and feedback.</p>
+        <div class="portal-actions"><a class="btn btn-student" href="{{ url_for('login', portal='student') }}">Student Login</a></div>
     </div>
-
     <div class="portal-card faculty">
-        <div class="portal-icon">&#128105;&#8205;&#127979;</div>
-        <h2>Faculty Portal</h2>
-        <p>
-            Create, edit, and manage assignments, enforce deadlines, download
-            student PDFs, and record marks and constructive feedback.
-        </p>
-        <div class="portal-actions">
-            {% if current_user and current_user.role == 'faculty' %}
-                <a class="btn btn-faculty" href="{{ url_for('teacher') }}">Open Faculty Dashboard</a>
-            {% else %}
-                <a class="btn btn-faculty" href="{{ url_for('login', portal='faculty') }}">Faculty Login</a>
-            {% endif %}
-        </div>
+        <div class="portal-icon">&#128105;&#8205;&#127979;</div><h2>Faculty Portal</h2>
+        <p>Create, edit, and manage assignments, enforce deadlines, download student PDFs, and record marks and constructive feedback.</p>
+        <div class="portal-actions"><a class="btn btn-faculty" href="{{ url_for('login', portal='faculty') }}">Faculty Login</a></div>
+    </div>
+    <div class="portal-card admin-portal">
+        <div class="portal-icon">&#128737;</div><h2>Admin Portal</h2>
+        <p>Oversee student and faculty accounts, monitor assignments and submissions, and review overall system activity.</p>
+        <div class="portal-actions"><a class="btn btn-student" href="{{ url_for('login', portal='admin') }}">Admin Login</a></div>
     </div>
 </section>
-
 <section class="feature-strip">
-    <div class="feature-item">
-        <h4>Role-Based Access</h4>
-        <p>Isolated student and faculty sessions with hashed passwords and CSRF protection.</p>
-    </div>
-    <div class="feature-item">
-        <h4>PDF Validation</h4>
-        <p>Enforces valid PDF uploads up to {{ max_upload_mb }} MB with secure file downloads.</p>
-    </div>
-    <div class="feature-item">
-        <h4>Deadline Tracking</h4>
-        <p>Automatic on-time and late status detection with configurable late policies.</p>
-    </div>
-    <div class="feature-item">
-        <h4>Marks &amp; Feedback</h4>
-        <p>Instant score calculations, evaluation filtering, and detailed faculty remarks.</p>
-    </div>
+    <div class="feature-item"><h4>Role-Based Access</h4><p>Separate student, faculty, and administrator access.</p></div>
+    <div class="feature-item"><h4>PDF Validation</h4><p>Validated PDF uploads with secure file handling.</p></div>
+    <div class="feature-item"><h4>Deadline Tracking</h4><p>Automatic on-time and late status detection.</p></div>
+    <div class="feature-item"><h4>Marks &amp; Feedback</h4><p>Evaluation records and faculty feedback.</p></div>
 </section>
 {% endblock %}
-
 {% block content %}{% endblock %}

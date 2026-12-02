@@ -184,6 +184,9 @@
         <div class="empty-state">You have not submitted any assignments yet.</div>
     {% endif %}
 </div>
+
+<div class="card" style="margin-top:24px;"><div class="card-header"><h2 class="card-title">Notice Board</h2></div>
+{% for notice in notices %}<div style="padding:14px 0;border-bottom:1px solid var(--border-color,#ddd);"><h3>{{ notice.title }}</h3><p style="white-space:pre-wrap;">{{ notice.body }}</p><small>{{ notice.created_at }}</small></div>{% else %}<p class="empty-state">No notices published yet.</p>{% endfor %}</div>
 {% endblock %}
 
 {% block scripts %}
