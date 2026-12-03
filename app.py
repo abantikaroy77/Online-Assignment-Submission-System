@@ -2901,9 +2901,59 @@ def create_admin_command():
 
 
 
+
+
+def bootstrap_admin_from_environment():
+    """Create or refresh the deployment Admin from environment variables."""
+    admin_email = os.environ.get("OAS_ADMIN_EMAIL", "").strip().lower()
+    admin_name = os.environ.get("OAS_ADMIN_NAME", "").strip()
+    admin_password = os.environ.get("OAS_ADMIN_PASSWORD", "")
+
+    # Do nothing in local development unless deployment credentials are supplied.
+    if not any((admin_email, admin_name, admin_password)):
+        return
+
+    if not admin_email or not admin_name or not admin_password:
+        raise RuntimeError(
+            "Set OAS_ADMIN_EMAIL, OAS_ADMIN_NAME, and OAS_ADMIN_PASSWORD together."
+        )
+    if not EMAIL_RE.match(admin_email):
+        raise RuntimeError("OAS_ADMIN_EMAIL must be a valid email address.")
+    if len(admin_name) < 2:
+        raise RuntimeError("OAS_ADMIN_NAME must contain at least 2 characters.")
+    if len(admin_password) < 12:
+        raise RuntimeError("OAS_ADMIN_PASSWORD must contain at least 12 characters.")
+
+    conn = sqlite3.connect(DATABASE)
+    try:
+        existing_admin = conn.execute(
+            "SELECT id FROM admins WHERE email = ? COLLATE NOCASE",
+            (admin_email,),
+        ).fetchone()
+        password_hash = generate_password_hash(admin_password)
+        created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        if existing_admin:
+            conn.execute(
+                "UPDATE admins SET name = ?, password_hash = ? WHERE id = ?",
+                (admin_name, password_hash, existing_admin[0]),
+            )
+        else:
+            conn.execute(
+                "INSERT INTO admins (name, email, password_hash, created_at) "
+                "VALUES (?, ?, ?, ?)",
+                (admin_name, admin_email, password_hash, created_at),
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
 # Initialize database when the application starts
 
 init_db()
+
+# Create or refresh the deployment Admin when credentials are configured.
+bootstrap_admin_from_environment()
 
 
 
@@ -2914,5 +2964,3 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5001"))
 
     app.run(debug=debug_mode, host="127.0.0.1", port=port)
-
-
